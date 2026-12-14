@@ -3,104 +3,145 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Julius Matthew Sangalang | Tactical Profile</title>
+  <title>Julius Matthew Sangalang | FFVII Tactical Profile</title>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
   <link href="css/style.css" rel="stylesheet">
 </head>
-<body class="d-flex align-items-center py-4">
+<body class="d-flex align-items-center py-4 px-2">
 
-  <div class="container" style="max-width: 960px;">
-    <div class="row g-3">
+  <div class="container ff7-stage">
+    <div class="row g-2 align-items-start">
 
-      <!-- Left Main Status & Content Window -->
-      <div class="col-12 col-md-8">
-        <div class="ff7-window h-100">
-          <!-- Character Header -->
-          <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center border-bottom border-white pb-3 mb-3">
-            <div>
-              <h1 class="h4 mb-1">Julius Matthew M. Sangalang</h1>
-              <p class="mb-0 small">LVL 23 &bull; BSCS Cyber Security &amp; Forensics</p>
+      <!-- Left Main Status & Dialogue Window -->
+      <div class="col-12 col-md-9">
+        <div class="ff7-box main-status-box">
+
+          <!-- Character Stats Row (Matches Screenshot Layout) -->
+          <div class="row align-items-center mb-3 ps-3 ps-sm-4">
+            <div class="col-auto">
+              <div class="portrait-wrapper">
+                <span class="portrait-cursor" aria-hidden="true">&#9758;</span>
+                <img src="https://github.com/mtthw-210/webprog-CF251-html-lessons-/blob/main/introduction/buster-sword.jpg?raw=true" alt="Profile Avatar" class="portrait-img">
+              </div>
             </div>
-            <div class="mt-2 mt-sm-0 text-sm-end">
-              <button id="copy-email-btn" class="btn btn-sm btn-outline-light" type="button">Copy Email</button>
-              <span id="copy-status" class="small text-warning ms-1"></span>
+
+            <div class="col-12 col-sm-5 mt-2 mt-sm-0">
+              <div class="fw-bold fs-5">Julius Sangalang</div>
+              <div><span class="ff7-cyan">LV</span> 23</div>
+              <div class="d-flex justify-content-between small">
+                <span class="ff7-cyan">HP</span>
+                <span>1342/1342</span>
+              </div>
+              <div class="ff7-bar-track"><div class="ff7-hp-fill"></div></div>
+              <div class="d-flex justify-content-between small mt-1">
+                <span class="ff7-cyan">MP</span>
+                <span>578/ 578</span>
+              </div>
+              <div class="ff7-bar-track"><div class="ff7-mp-fill"></div></div>
             </div>
-          </div>
 
-          <!-- Dynamic Info Panels -->
-          <div id="panel-about" class="panel-section active-panel">
-            <h2 class="h5 text-warning">About Me</h2>
-            <p>Computer Science student specializing in Cyber Security and Forensics at Asia Pacific College. Inspired by clean single-screen layouts and classic RPG menu systems.</p>
-            <p class="mb-0">Email: jmsangalang@student.apc.edu.ph</p>
-          </div>
-
-          <div id="panel-education" class="panel-section">
-            <h2 class="h5 text-warning">Education</h2>
-            <ul class="mb-0">
-              <li><strong>Asia Pacific College</strong> &mdash; BS in Computer Science (Specialization in Cyber Security &amp; Forensics)</li>
-            </ul>
-          </div>
-
-          <div id="panel-experience" class="panel-section">
-            <h2 class="h5 text-warning">IT Experience</h2>
-            <ul class="mb-0">
-              <li>Database Normalization (3NF) &amp; ERD Modeling in MySQL Workbench</li>
-              <li>Algorithmic Programming &amp; Recursion in Python</li>
-              <li>IPv4 Multi-Router Network Simulation in Cisco Packet Tracer</li>
-              <li>Hardware Prototyping &amp; Sensor Circuits using Arduino IDE</li>
-            </ul>
-          </div>
-
-          <div id="panel-hobbies" class="panel-section">
-            <h2 class="h5 text-warning">Hobbies &amp; Interests</h2>
-            <ul class="mb-0">
-              <li>Custom Desktop PC Building &amp; Hardware Assembly</li>
-              <li>Building Bandai Master Grade Gundam Model Kits</li>
-              <li>Playing RPGs &amp; Tactical Shooters</li>
-              <li>Reading Manga &amp; Playing Badminton</li>
-            </ul>
-          </div>
-
-          <div id="panel-goals" class="panel-section">
-            <h2 class="h5 text-warning">Goals</h2>
-            <p class="mb-0">Graduate with strong proficiency in network defense, digital forensics, and secure full-stack web engineering.</p>
-          </div>
-
-          <div id="panel-gallery" class="panel-section">
-            <h2 class="h5 text-warning">Picture Gallery</h2>
-            <div class="text-center mb-3">
-              <img id="main-gallery-img" src="https://raw.githubusercontent.com/mtthw-210/webprog-CF251-html-lessons-/main/introduction/buster-sword.jpg" alt="Buster Sword Artwork" class="img-fluid main-preview">
-            </div>
-            <div class="d-flex gap-2 justify-content-center">
-              <img src="https://raw.githubusercontent.com/mtthw-210/webprog-CF251-html-lessons-/main/introduction/buster-sword.jpg" alt="Buster Sword Artwork" class="gallery-thumb">
-              <img src="https://raw.githubusercontent.com/mtthw-210/webprog-CF251-html-lessons-/main/introduction/ffvii.jpg" alt="FFVII Menu Concept" class="gallery-thumb">
+            <div class="col-12 col-sm-4 mt-2 mt-sm-0 small">
+              <div>next level</div>
+              <div class="ff7-bar-track mb-2"><div class="ff7-next-fill"></div></div>
+              <div>Limit level 1</div>
+              <div class="ff7-bar-track"><div class="ff7-limit-fill"></div></div>
             </div>
           </div>
+
+          <!-- Inner Content Box -->
+          <div class="ff7-inner-box">
+
+            <!-- About Me -->
+            <div id="panel-about" class="panel-section active-panel">
+              <p>I'm a BS Computer Science student specializing in Cyber Security &amp; Forensics at Asia Pacific College.</p>
+              <p>Welcome to my personal tactical profile, inspired by nostalgic RPG interfaces.</p>
+              <div class="d-flex flex-wrap align-items-center gap-2 mt-3">
+                <span class="small text-info">jmsangalang@student.apc.edu.ph</span>
+                <button id="copy-email-btn" type="button" class="btn btn-sm btn-outline-light py-0 px-2">Copy Email</button>
+                <span id="copy-status" class="small text-warning"></span>
+              </div>
+            </div>
+
+            <!-- Education -->
+            <div id="panel-education" class="panel-section">
+              <p class="ff7-cyan mb-2">Select a Save Data File &mdash; Education</p>
+              <ul class="mb-0">
+                <li class="mb-2"><strong>Asia Pacific College</strong><br>BS in Computer Science &mdash; Specialization in Cyber Security &amp; Forensics</li>
+                <li>Focused on network security, relational database design, and full-stack web engineering.</li>
+              </ul>
+            </div>
+
+            <!-- IT Experience -->
+            <div id="panel-experience" class="panel-section">
+              <p class="ff7-cyan mb-2">Equipped Materia &mdash; IT Experience</p>
+              <ul class="mb-0">
+                <li><strong>Databases:</strong> 3NF ERD modeling &amp; SQL querying in MySQL Workbench</li>
+                <li><strong>Programming:</strong> Python algorithms, recursion, HTML5, CSS3, Bootstrap 5, JS DOM</li>
+                <li><strong>Networking:</strong> Multi-router IPv4 topologies in Cisco Packet Tracer</li>
+                <li><strong>Hardware:</strong> Arduino sensor circuits &amp; custom desktop PC builds</li>
+              </ul>
+            </div>
+
+            <!-- Hobbies -->
+            <div id="panel-hobbies" class="panel-section">
+              <p class="ff7-cyan mb-2">Side Quests &mdash; Hobbies</p>
+              <ul class="mb-0">
+                <li>Assembling Bandai Master Grade Gundam plastic model kits</li>
+                <li>Building and tuning custom desktop PC rigs</li>
+                <li>Playing RPGs &amp; tactical shooters (FFVII, CS2, Honkai: Star Rail)</li>
+                <li>Reading manga &amp; playing recreational badminton</li>
+              </ul>
+            </div>
+
+            <!-- Goals -->
+            <div id="panel-goals" class="panel-section">
+              <p class="ff7-cyan mb-2">Main Quest &mdash; Goals</p>
+              <p class="mb-0">Build resilient, user-focused web systems and advance into a career in Cyber Security, Digital Forensics, and Threat Analysis.</p>
+            </div>
+
+            <!-- Gallery -->
+            <div id="panel-gallery" class="panel-section">
+              <div class="text-center mb-2">
+                <img id="main-gallery-img" src="https://github.com/mtthw-210/webprog-CF251-html-lessons-/blob/main/introduction/buster-sword.jpg?raw=true" alt="Buster Sword" class="img-fluid main-preview">
+              </div>
+              <div class="d-flex gap-2 justify-content-center">
+                <img src="https://github.com/mtthw-210/webprog-CF251-html-lessons-/blob/main/introduction/buster-sword.jpg?raw=true" alt="Buster Sword" class="gallery-thumb">
+                <img src="https://github.com/mtthw-210/webprog-CF251-html-lessons-/blob/main/introduction/ffvii.jpg?raw=true" alt="FFVII Menu" class="gallery-thumb">
+                <img src="https://github.com/mtthw-210/webprog-CF251-html-lessons-/blob/main/introduction/e425705db7acd9b77fdeff661fea4fa7.jpg?raw=true" alt="Tactical Artwork" class="gallery-thumb">
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- Bottom Overlapping Location Box (Matches "Gelnika" Box) -->
+        <div class="ff7-box py-2 px-3 location-box">
+          <span>APC &mdash; Manila</span>
         </div>
       </div>
 
-      <!-- Right Command Menu & Playtime Window -->
-      <div class="col-12 col-md-4 d-flex flex-column gap-3">
-        <div class="ff7-window flex-grow-1">
-          <h2 class="h6 text-warning border-bottom border-white pb-2 mb-2">COMMAND</h2>
-          <button type="button" class="ff7-menu-btn active" data-target="panel-about"><span class="cursor-icon">&#9654;</span>About Me</button>
-          <button type="button" class="ff7-menu-btn" data-target="panel-education"><span class="cursor-icon">&#9654;</span>Education</button>
-          <button type="button" class="ff7-menu-btn" data-target="panel-experience"><span class="cursor-icon">&#9654;</span>IT Experience</button>
-          <button type="button" class="ff7-menu-btn" data-target="panel-hobbies"><span class="cursor-icon">&#9654;</span>Hobbies</button>
-          <button type="button" class="ff7-menu-btn" data-target="panel-goals"><span class="cursor-icon">&#9654;</span>Goals</button>
-          <button type="button" class="ff7-menu-btn" data-target="panel-gallery"><span class="cursor-icon">&#9654;</span>Gallery</button>
-          <hr class="border-white my-2">
-          <a href="resources.html" class="ff7-link d-block ps-2">&#9654; Resources</a>
+      <!-- Right Overlapping Command & Time/Gil Column -->
+      <div class="col-12 col-md-3 command-sidebar-col">
+        <div class="ff7-box mb-2 ps-4">
+          <button type="button" class="ff7-cmd-btn active" data-target="panel-about"><span class="hand-pointer">&#9758;</span>About Me</button>
+          <button type="button" class="ff7-cmd-btn" data-target="panel-education"><span class="hand-pointer">&#9758;</span>Education</button>
+          <button type="button" class="ff7-cmd-btn" data-target="panel-experience"><span class="hand-pointer">&#9758;</span>IT Exp</button>
+          <button type="button" class="ff7-cmd-btn" data-target="panel-hobbies"><span class="hand-pointer">&#9758;</span>Hobbies</button>
+          <button type="button" class="ff7-cmd-btn mb-3" data-target="panel-goals"><span class="hand-pointer">&#9758;</span>Goals</button>
+
+          <button type="button" class="ff7-cmd-btn" data-target="panel-gallery"><span class="hand-pointer">&#9758;</span>Gallery</button>
+          <a href="https://github.com/mtthw-210" target="_blank" rel="noopener" class="ff7-cmd-btn ff7-link"><span class="hand-pointer">&#9758;</span>GitHub</a>
+          <a href="resources.html" class="ff7-cmd-btn ff7-link mt-2"><span class="hand-pointer">&#9758;</span>Resources</a>
         </div>
 
-        <div class="ff7-window">
+        <div class="ff7-box py-2 px-3 time-gil-box">
           <div class="d-flex justify-content-between">
-            <span>TIME</span>
-            <span id="playtime-clock">00:00:00</span>
+            <span>Time</span>
+            <span id="playtime-clock">0:00:00</span>
           </div>
-          <div class="d-flex justify-content-between mt-1">
-            <span>LOCATION</span>
-            <span>APC / Manila</span>
+          <div class="d-flex justify-content-between">
+            <span>Gil</span>
+            <span>86675</span>
           </div>
         </div>
       </div>

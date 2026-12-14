@@ -1,46 +1,159 @@
-/* FFVII Tactical Menu Styling */
+/* Authentic FFVII Tactical Menu Styling (jamiepates.com layout) */
 body {
-  background-color: #090b16;
+  background-color: #000000;
   color: #ffffff;
-  font-family: "Courier New", Courier, monospace;
+  font-family: "Verdana", "Geneva", sans-serif;
+  text-shadow: 2px 2px 0px #000000;
   min-height: 100vh;
 }
 
-.ff7-window {
-  background: linear-gradient(180deg, #0000ad 0%, #00003b 100%);
-  border: 3px solid #ffffff;
-  border-radius: 8px;
-  box-shadow: 0 0 0 2px #000000, inset 0 0 10px rgba(0, 0, 0, 0.7);
-  padding: 1.25rem;
+.ff7-stage {
+  max-width: 880px;
+  margin: 0 auto;
+  position: relative;
 }
 
-.ff7-menu-btn {
+/* Classic FFVII Window Box */
+.ff7-box {
+  background: linear-gradient(180deg, #0000ad 0%, #000052 55%, #000028 100%);
+  border: 3px solid #e6e6e6;
+  border-radius: 7px;
+  box-shadow:
+    inset 0 0 0 2px #293973,
+    0 4px 12px rgba(0, 0, 0, 0.9);
+  padding: 1rem 1.25rem;
+}
+
+/* Main Character Box */
+.main-status-box {
+  min-height: 410px;
+  padding-bottom: 2.5rem;
+}
+
+/* Portrait & Hand Pointer */
+.portrait-wrapper {
+  position: relative;
+  display: inline-block;
+}
+
+.portrait-img {
+  width: 88px;
+  height: 88px;
+  object-fit: cover;
+  border: 2px solid #ffffff;
+  background-color: #0a1438;
+}
+
+.portrait-cursor {
+  position: absolute;
+  left: -32px;
+  top: 28px;
+  font-size: 1.5rem;
+  color: #ffffff;
+  filter: drop-shadow(2px 2px 0 #000000);
+}
+
+/* FF7 Cyan Labels & Gauges */
+.ff7-cyan {
+  color: #4ce6ff;
+  font-weight: bold;
+}
+
+.ff7-bar-track {
+  height: 9px;
+  background-color: #181830;
+  border: 1px solid #99aadd;
+  width: 100%;
+  margin-top: 2px;
+}
+
+.ff7-hp-fill {
+  height: 100%;
+  width: 100%;
+  background: linear-gradient(90deg, #4488ff 0%, #99ccff 100%);
+}
+
+.ff7-mp-fill {
+  height: 100%;
+  width: 100%;
+  background: linear-gradient(90deg, #33cc88 0%, #99ffdd 100%);
+}
+
+.ff7-next-fill {
+  height: 100%;
+  width: 72%;
+  background: linear-gradient(90deg, #cc6688 0%, #ffbbcc 100%);
+}
+
+.ff7-limit-fill {
+  height: 100%;
+  width: 88%;
+  background: linear-gradient(90deg, #66aa66 0%, #bbffbb 100%);
+}
+
+/* Inner Dialogue / Content Frame */
+.ff7-inner-box {
+  background: rgba(0, 0, 45, 0.45);
+  border: 2px solid #99b3e6;
+  border-radius: 5px;
+  padding: 1rem 1.25rem;
+  min-height: 225px;
+}
+
+/* Overlapping Right Command Menu & Footer Boxes (Desktop) */
+@media (min-width: 768px) {
+  .command-sidebar-col {
+    margin-left: -24px;
+    margin-top: -14px;
+    z-index: 10;
+  }
+
+  .time-gil-box {
+    margin-top: -4px;
+  }
+
+  .location-box {
+    margin-top: -18px;
+    margin-left: 35%;
+    z-index: 12;
+    position: relative;
+  }
+}
+
+/* Menu Items & Hand Pointer */
+.ff7-cmd-btn {
   background: transparent;
   border: none;
   color: #ffffff;
   display: block;
-  font-size: 1.1rem;
-  padding: 0.4rem 0.5rem;
-  text-align: left;
   width: 100%;
+  text-align: left;
+  padding: 2px 6px;
+  font-size: 1rem;
+  text-shadow: 2px 2px 0 #000000;
   cursor: pointer;
+  position: relative;
 }
 
-.ff7-menu-btn:hover,
-.ff7-menu-btn.active {
+.ff7-cmd-btn:hover,
+.ff7-cmd-btn.active {
   color: #ffe600;
 }
 
-.cursor-icon {
+.hand-pointer {
   display: inline-block;
-  width: 1.2rem;
+  width: 24px;
+  margin-left: -22px;
   visibility: hidden;
+  color: #ffffff;
 }
 
-.ff7-menu-btn.active .cursor-icon {
+.ff7-cmd-btn.active .hand-pointer,
+.ff7-cmd-btn:hover .hand-pointer {
   visibility: visible;
 }
 
+/* Panel Switching */
 .panel-section {
   display: none;
 }
@@ -49,12 +162,12 @@ body {
   display: block;
 }
 
+/* Gallery */
 .gallery-thumb {
-  width: 70px;
-  height: 70px;
+  width: 68px;
+  height: 68px;
   object-fit: cover;
   border: 2px solid #ffffff;
-  border-radius: 4px;
   cursor: pointer;
 }
 
@@ -63,17 +176,15 @@ body {
 }
 
 .main-preview {
-  max-height: 220px;
+  max-height: 155px;
   border: 2px solid #ffffff;
-  border-radius: 6px;
 }
 
 .ff7-link {
-  color: #66d9ff;
+  color: #ffffff;
   text-decoration: none;
 }
 
 .ff7-link:hover {
   color: #ffe600;
-  text-decoration: underline;
 }
