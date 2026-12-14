@@ -25,6 +25,11 @@ function initFF7Profile() {
 
     setSinglePointer(btn);
     targetPanel.classList.add("active-panel");
+
+    // Re-render sprite text inside newly revealed panel so container widths are accurate
+    targetPanel.querySelectorAll("[data-ff7-text]").forEach(function (el) {
+      queueSpriteRender(el);
+    });
   }
 
   allCmdButtons.forEach(function (item) {
@@ -52,38 +57,7 @@ function initFF7Profile() {
     }
   });
 
-  // 2. Live Playtime Counter (0:00:00 format)
-  let secondsElapsed = 0;
-  const timerDisplay = document.getElementById("playtime-clock");
-
-  setInterval(function () {
-    secondsElapsed++;
-    const hrs = Math.floor(secondsElapsed / 3600);
-    const mins = String(Math.floor((secondsElapsed % 3600) / 60)).padStart(2, "0");
-    const secs = String(secondsElapsed % 60).padStart(2, "0");
-    if (timerDisplay) {
-      timerDisplay.textContent = hrs + ":" + mins + ":" + secs;
-    }
-  }, 1000);
-
-  // 3. Copy Student Email to Clipboard
-  const copyBtn = document.getElementById("copy-email-btn");
-  const copyStatus = document.getElementById("copy-status");
-
-  if (copyBtn) {
-    copyBtn.addEventListener("click", function () {
-      navigator.clipboard.writeText("jmsangalang@student.apc.edu.ph").then(function () {
-        if (copyStatus) {
-          copyStatus.textContent = "Copied!";
-          setTimeout(function () {
-            copyStatus.textContent = "";
-          }, 2000);
-        }
-      });
-    });
-  }
-
-  // 4. Pixel-Accurate 6-Row Proportional FF7 Font Slicer
+  // 2. Pixel-Accurate 6-Row Proportional FF7 Font Slicer + Multi-Line Wrapping
   const ROW_TOKENS = [
     ["A","B","C","D","E","F","G","H","I","J","K","L","M","N","O","P","Q","R","S","T","U","V","W","X","Y","Z"],
     ["a","b","c","d","e","f","g","h","i","j","k","l","m","n","o","p","q","r","s","t","u","v","w","x","y","z","é"],
@@ -182,17 +156,12 @@ function initFF7Profile() {
     }
   }
 
-  function renderSpriteText(el, atlas) {
-    if (!atlas) return;
-    const text = el.getAttribute("data-ff7-text");
-    const scale = parseInt(el.getAttribute("data-ff7-scale") || "2", 10);
-    if (!text) return;
-
+  function tokenizeText(text, glyphs) {
     const tokens = [];
     let i = 0;
     while (i < text.length) {
       const pair = text.slice(i, i + 2);
-      if ((pair === "LV" || pair === "HP" || pair === "MP") && atlas.glyphs[pair]) {
+      if ((pair === "LV" || pair === "HP" || pair === "MP") && glyphs[pair]) {
         tokens.push(pair);
         i += 2;
       } else {
@@ -200,42 +169,106 @@ function initFF7Profile() {
         i += 1;
       }
     }
+    return tokens;
+  }
+
+  function measureTokens(tokens, glyphs, spaceW, gap) {
+    let w = 0;
+    tokens.forEach(function (tok, idx) {
+      if (tok === " ") {
+        w += spaceW;
+      } else if (glyphs[tok]) {
+        w += glyphs[tok].w + (idx < tokens.length - 1 ? gap : 0);
+      }
+    });
+    return w;
+  }
+
+  function renderSpriteText(el, atlas) {
+    if (!atlas) return;
+    const text = el.getAttribute("data-ff7-text");
+    const scale = parseFloat(el.getAttribute("data-ff7-scale") || "2");
+    const shouldWrap = el.getAttribute("data-ff7-wrap") === "true";
+    if (!text) return;
 
     const spaceW = 5;
     const gap = 1;
-    let totalW = 0;
-    tokens.forEach(function (tok, idx) {
-      if (tok === " ") {
-        totalW += spaceW;
-      } else if (atlas.glyphs[tok]) {
-        totalW += atlas.glyphs[tok].w + (idx < tokens.length - 1 ? gap : 0);
+    const lineGap = 3;
+
+    let lines = [];
+
+    if (shouldWrap) {
+      const container = el.closest("li, p, div") || el.parentElement;
+      const availablePx = container && container.clientWidth > 40 ? container.clientWidth - 16 : 520;
+      const maxUnscaledW = Math.floor(availablePx / scale);
+
+      const words = text.split(" ");
+      let currentLineTokens = [];
+      let currentW = 0;
+
+      words.forEach(function (word) {
+        const wordTokens = tokenizeText(word, atlas.glyphs);
+        const wordW = measureTokens(wordTokens, atlas.glyphs, spaceW, gap);
+
+        if (currentLineTokens.length === 0) {
+          currentLineTokens = wordTokens;
+          currentW = wordW;
+        } else if (currentW + spaceW + wordW <= maxUnscaledW) {
+          currentLineTokens.push(" ");
+          currentLineTokens = currentLineTokens.concat(wordTokens);
+          currentW += spaceW + wordW;
+        } else {
+          lines.push({ tokens: currentLineTokens, width: currentW });
+          currentLineTokens = wordTokens;
+          currentW = wordW;
+        }
+      });
+
+      if (currentLineTokens.length > 0) {
+        lines.push({ tokens: currentLineTokens, width: currentW });
       }
+    } else {
+      const tokens = tokenizeText(text, atlas.glyphs);
+      lines.push({ tokens: tokens, width: measureTokens(tokens, atlas.glyphs, spaceW, gap) });
+    }
+
+    let maxLineW = 0;
+    lines.forEach(function (l) {
+      if (l.width > maxLineW) maxLineW = l.width;
     });
 
-    if (totalW <= 0) return;
+    if (maxLineW <= 0) return;
 
+    const totalUnscaledH = lines.length * atlas.rowH + (lines.length - 1) * lineGap;
     const canvas = document.createElement("canvas");
-    canvas.width = totalW * scale;
-    canvas.height = atlas.rowH * scale;
-    canvas.style.verticalAlign = "middle";
+    canvas.width = Math.ceil(maxLineW * scale);
+    canvas.height = Math.ceil(totalUnscaledH * scale);
+    canvas.style.verticalAlign = shouldWrap ? "top" : "middle";
     canvas.style.imageRendering = "pixelated";
 
     const ctx = canvas.getContext("2d");
     ctx.imageSmoothingEnabled = false;
 
-    let cursorX = 0;
-    tokens.forEach(function (tok) {
-      if (tok === " ") {
-        cursorX += spaceW;
-      } else if (atlas.glyphs[tok]) {
-        const g = atlas.glyphs[tok];
-        ctx.drawImage(
-          atlas.img,
-          g.x, g.y, g.w, g.h,
-          cursorX * scale, 0, g.w * scale, g.h * scale
-        );
-        cursorX += g.w + gap;
-      }
+    lines.forEach(function (line, lineIdx) {
+      let cursorX = 0;
+      const cursorY = lineIdx * (atlas.rowH + lineGap);
+
+      line.tokens.forEach(function (tok) {
+        if (tok === " ") {
+          cursorX += spaceW;
+        } else if (atlas.glyphs[tok]) {
+          const g = atlas.glyphs[tok];
+          ctx.drawImage(
+            atlas.img,
+            g.x, g.y, g.w, g.h,
+            Math.round(cursorX * scale),
+            Math.round(cursorY * scale),
+            Math.round(g.w * scale),
+            Math.round(g.h * scale)
+          );
+          cursorX += g.w + gap;
+        }
+      });
     });
 
     el.textContent = "";
@@ -243,7 +276,7 @@ function initFF7Profile() {
   }
 
   const sheetCache = {};
-  document.querySelectorAll("[data-ff7-text]").forEach(function (el) {
+  function queueSpriteRender(el) {
     const file = el.getAttribute("data-ff7-sheet") || "font-spritesheet.png";
     const src = "images/" + file;
 
@@ -257,6 +290,7 @@ function initFF7Profile() {
         sheetCache[src].queue.forEach(function (target) {
           renderSpriteText(target, atlas);
         });
+        sheetCache[src].queue = [];
       };
     }
 
@@ -265,7 +299,57 @@ function initFF7Profile() {
     } else {
       sheetCache[src].queue.push(el);
     }
+  }
+
+  document.querySelectorAll("[data-ff7-text]").forEach(function (el) {
+    queueSpriteRender(el);
   });
+
+  // Re-wrap sprite paragraphs on window resize
+  let resizeTimer = null;
+  window.addEventListener("resize", function () {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(function () {
+      document.querySelectorAll('[data-ff7-wrap="true"]').forEach(function (el) {
+        queueSpriteRender(el);
+      });
+    }, 150);
+  });
+
+  // 3. Live Playtime Counter (0:00:00 format rendered with sprites)
+  let secondsElapsed = 0;
+  const timerDisplay = document.getElementById("playtime-clock");
+
+  setInterval(function () {
+    secondsElapsed++;
+    const hrs = Math.floor(secondsElapsed / 3600);
+    const mins = String(Math.floor((secondsElapsed % 3600) / 60)).padStart(2, "0");
+    const secs = String(secondsElapsed % 60).padStart(2, "0");
+    const formatted = hrs + ":" + mins + ":" + secs;
+    if (timerDisplay) {
+      timerDisplay.setAttribute("data-ff7-text", formatted);
+      queueSpriteRender(timerDisplay);
+    }
+  }, 1000);
+
+  // 4. Copy Student Email to Clipboard (with sprite status feedback)
+  const copyBtn = document.getElementById("copy-email-btn");
+  const copyStatus = document.getElementById("copy-status");
+
+  if (copyBtn) {
+    copyBtn.addEventListener("click", function () {
+      navigator.clipboard.writeText("jmsangalang@student.apc.edu.ph").then(function () {
+        if (copyStatus) {
+          copyStatus.setAttribute("data-ff7-text", "Copied!");
+          queueSpriteRender(copyStatus);
+          setTimeout(function () {
+            copyStatus.removeAttribute("data-ff7-text");
+            copyStatus.textContent = "";
+          }, 2000);
+        }
+      });
+    });
+  }
 }
 
 if (document.readyState === "loading") {
