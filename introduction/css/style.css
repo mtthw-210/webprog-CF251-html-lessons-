@@ -1,4 +1,4 @@
-/* Authentic FFVII Tactical Menu Styling using Local Assets */
+/* Authentic FFVII Tactical Menu Styling */
 body {
   background-color: #000000;
   color: #ffffff;
@@ -30,7 +30,7 @@ body {
   padding-bottom: 2.5rem;
 }
 
-/* Portrait & Hand Pointer */
+/* Portrait Box */
 .portrait-wrapper {
   position: relative;
   display: inline-block;
@@ -40,8 +40,7 @@ body {
   width: 88px;
   height: 88px;
   border: 2px solid #ffffff;
-  background-color: #000044;
-  image-rendering: pixelated;
+  background: linear-gradient(180deg, #0a1d66 0%, #03092b 100%);
   display: block;
 }
 
@@ -57,22 +56,14 @@ body {
   vertical-align: middle;
 }
 
-.portrait-cursor {
-  position: absolute;
-  left: -28px;
-  top: 34px;
-  animation: cursorBob 0.7s infinite alternate ease-in-out;
-}
-
-@keyframes cursorBob {
-  from { transform: translateX(0); }
-  to { transform: translateX(-3px); }
-}
-
-/* FF7 Cyan Labels & Gauges */
+/* FF7 Cyan & Yellow Labels & Gauges */
 .ff7-cyan {
   color: #4ce6ff;
   font-weight: bold;
+}
+
+.ff7-yellow {
+  color: #ffe600;
 }
 
 .ff7-bar-track {
@@ -136,7 +127,7 @@ body {
   }
 }
 
-/* Menu Items & Hand Pointer */
+/* Menu Items & Single Hand Pointer */
 .ff7-cmd-btn {
   background: transparent;
   border: none;
@@ -151,7 +142,6 @@ body {
   position: relative;
 }
 
-.ff7-cmd-btn:hover,
 .ff7-cmd-btn.active {
   color: #ffe600;
 }
@@ -166,8 +156,8 @@ body {
   vertical-align: middle;
 }
 
-.ff7-cmd-btn.active .hand-pointer,
-.ff7-cmd-btn:hover .hand-pointer {
+/* Only show pointer on the single active button */
+.ff7-cmd-btn.active .hand-pointer {
   visibility: visible;
 }
 
@@ -200,18 +190,6 @@ body {
 .orb-purple { background-position: 75% 0%; }
 .orb-red    { background-position: 100% 0%; }
 
-/* Star Spritesheet Row */
-.ff7-stars {
-  display: inline-block;
-  width: 80px;
-  height: 16px;
-  background-image: url("../images/star-spritesheet.png");
-  background-repeat: repeat-x;
-  background-size: 16px 16px;
-  image-rendering: pixelated;
-  vertical-align: middle;
-}
-
 /* Panel Switching */
 .panel-section {
   display: none;
@@ -219,24 +197,6 @@ body {
 
 .panel-section.active-panel {
   display: block;
-}
-
-/* Gallery */
-.gallery-thumb {
-  width: 68px;
-  height: 68px;
-  object-fit: cover;
-  border: 2px solid #ffffff;
-  cursor: pointer;
-}
-
-.gallery-thumb:hover {
-  border-color: #ffe600;
-}
-
-.main-preview {
-  max-height: 155px;
-  border: 2px solid #ffffff;
 }
 
 .ff7-link {
@@ -248,9 +208,7 @@ body {
   color: #ffe600;
 }
 
-/* Spritesheet Bitmap Text Canvas */
-.ff7-sprite-text {
-  display: inline-block;
-  vertical-align: middle;
+/* Bitmap Font Sprite Canvas */
+canvas {
   image-rendering: pixelated;
 }
