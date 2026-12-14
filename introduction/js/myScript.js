@@ -64,3 +64,101 @@ document.addEventListener("DOMContentLoaded", function () {
     });
   }
 });
+// 5. Interactive Cloud Strife 4x6 Sword-Swing Sprite Avatar
+  const avatarCanvas = document.getElementById("cloud-avatar");
+  if (avatarCanvas) {
+    const ctx = avatarCanvas.getContext("2d");
+    ctx.imageSmoothingEnabled = false;
+
+    const spriteImg = new Image();
+    // Make sure this filename matches the exact file you placed in introduction/
+    spriteImg.src = "cloud-sprite.png";
+
+    const COLS = 6;
+    const ROWS = 4;
+    let cleanSheet = null;
+    let currentRow = 0; // 0: Down-Right, 1: Down-Left, 2: Up-Left, 3: Up-Right
+    let currentCol = 0; // 0..5 animation frames
+    let lastMoveTime = 0;
+    let isSlashing = false;
+
+    // Automatically remove the gray background from the sprite sheet
+    spriteImg.onload = function () {
+      const offscreen = document.createElement("canvas");
+      offscreen.width = spriteImg.width;
+      offscreen.height = spriteImg.height;
+      const offCtx = offscreen.getContext("2d");
+      offCtx.drawImage(spriteImg, 0, 0);
+
+      const imgData = offCtx.getImageData(0, 0, offscreen.width, offscreen.height);
+      const data = imgData.data;
+      const bgR = data[0], bgG = data[1], bgB = data[2];
+
+      for (let i = 0; i < data.length; i += 4) {
+        if (
+          Math.abs(data[i] - bgR) < 18 &&
+          Math.abs(data[i + 1] - bgG) < 18 &&
+          Math.abs(data[i + 2] - bgB) < 18
+        ) {
+          data[i + 3] = 0;
+        }
+      }
+      offCtx.putImageData(imgData, 0, 0);
+      cleanSheet = offscreen;
+      drawCloud();
+    };
+
+    function drawCloud() {
+      if (!cleanSheet) return;
+      ctx.clearRect(0, 0, avatarCanvas.width, avatarCanvas.height);
+
+      const cellW = cleanSheet.width / COLS;
+      const cellH = cleanSheet.height / ROWS;
+      const sx = currentCol * cellW;
+      const sy = currentRow * cellH;
+
+      // Draw centered inside the 88x88 portrait box
+      ctx.drawImage(cleanSheet, sx, sy, cellW, cellH, 4, 4, 80, 80);
+    }
+
+    // Turn Cloud toward the mouse cursor & step through the 6-frame animation
+    document.addEventListener("mousemove", function (e) {
+      const rect = avatarCanvas.getBoundingClientRect();
+      const centerX = rect.left + rect.width / 2;
+      const centerY = rect.top + rect.height / 2;
+      const dx = e.clientX - centerX;
+      const dy = e.clientY - centerY;
+
+      if (dx >= 0 && dy >= 0) currentRow = 0;      // Down-Right (Row 1)
+      else if (dx < 0 && dy >= 0) currentRow = 1;  // Down-Left  (Row 2)
+      else if (dx < 0 && dy < 0) currentRow = 2;   // Up-Left    (Row 3)
+      else currentRow = 3;                         // Up-Right   (Row 4)
+
+      if (!isSlashing) {
+        const now = Date.now();
+        if (now - lastMoveTime > 75) {
+          currentCol = (currentCol + 1) % COLS;
+          lastMoveTime = now;
+        }
+      }
+      drawCloud();
+    });
+
+    // Bonus: clicking anywhere triggers a full 6-frame Buster Sword slash
+    document.addEventListener("click", function () {
+      if (isSlashing) return;
+      isSlashing = true;
+      let frame = 0;
+      const slashTimer = setInterval(function () {
+        currentCol = frame;
+        drawCloud();
+        frame++;
+        if (frame >= COLS) {
+          clearInterval(slashTimer);
+          currentCol = 0;
+          isSlashing = false;
+          drawCloud();
+        }
+      }, 65);
+    });
+  }
