@@ -196,10 +196,16 @@ function initFF7Profile() {
 
     let lines = [];
 
-if (shouldWrap) {
+    if (shouldWrap) {
       const container = el.closest("li, p, div") || el.parentElement;
-      const availablePx = container && container.clientWidth > 60 ? container.clientWidth - 36 : 500;
-      const maxUnscaledW = Math.floor(availablePx / scale);
+      let availablePx = 460;
+      if (container && container.clientWidth > 60) {
+        const style = window.getComputedStyle(container);
+        const padLeft = parseFloat(style.paddingLeft) || 0;
+        const padRight = parseFloat(style.paddingRight) || 0;
+        availablePx = container.clientWidth - padLeft - padRight - 24;
+      }
+      const maxUnscaledW = Math.max(80, Math.floor(availablePx / scale));
 
       const words = text.split(" ");
       let currentLineTokens = [];
@@ -242,6 +248,8 @@ if (shouldWrap) {
     const canvas = document.createElement("canvas");
     canvas.width = Math.ceil(maxLineW * scale);
     canvas.height = Math.ceil(totalUnscaledH * scale);
+    canvas.style.maxWidth = "100%";
+    canvas.style.height = "auto";
     canvas.style.verticalAlign = shouldWrap ? "top" : "middle";
     canvas.style.imageRendering = "pixelated";
 
