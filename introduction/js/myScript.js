@@ -196,9 +196,9 @@ function initFF7Profile() {
 
     let lines = [];
 
-    if (shouldWrap) {
+if (shouldWrap) {
       const container = el.closest("li, p, div") || el.parentElement;
-      const availablePx = container && container.clientWidth > 40 ? container.clientWidth - 16 : 520;
+      const availablePx = container && container.clientWidth > 60 ? container.clientWidth - 36 : 500;
       const maxUnscaledW = Math.floor(availablePx / scale);
 
       const words = text.split(" ");
