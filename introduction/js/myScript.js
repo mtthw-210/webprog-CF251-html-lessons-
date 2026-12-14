@@ -177,7 +177,7 @@ function initFF7Profile() {
       if (tok === " ") {
         w += spaceW;
       } else if (glyphs[tok]) {
-        w += glyphs[tok].w + (idx < tokens.length - 1 ? gap : 0);
+        w += glyphs[tok].w + 0.5 + (idx < tokens.length - 1 ? gap : 0);
       }
     });
     return w;
@@ -243,6 +243,8 @@ function initFF7Profile() {
     });
 
     if (maxLineW <= 0) return;
+
+    maxLineW += 4;
 
     const totalUnscaledH = lines.length * atlas.rowH + (lines.length - 1) * lineGap;
     const canvas = document.createElement("canvas");
