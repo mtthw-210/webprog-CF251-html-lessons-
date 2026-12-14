@@ -1,0 +1,79 @@
+/* FFVII Tactical Menu Styling */
+body {
+  background-color: #090b16;
+  color: #ffffff;
+  font-family: "Courier New", Courier, monospace;
+  min-height: 100vh;
+}
+
+.ff7-window {
+  background: linear-gradient(180deg, #0000ad 0%, #00003b 100%);
+  border: 3px solid #ffffff;
+  border-radius: 8px;
+  box-shadow: 0 0 0 2px #000000, inset 0 0 10px rgba(0, 0, 0, 0.7);
+  padding: 1.25rem;
+}
+
+.ff7-menu-btn {
+  background: transparent;
+  border: none;
+  color: #ffffff;
+  display: block;
+  font-size: 1.1rem;
+  padding: 0.4rem 0.5rem;
+  text-align: left;
+  width: 100%;
+  cursor: pointer;
+}
+
+.ff7-menu-btn:hover,
+.ff7-menu-btn.active {
+  color: #ffe600;
+}
+
+.cursor-icon {
+  display: inline-block;
+  width: 1.2rem;
+  visibility: hidden;
+}
+
+.ff7-menu-btn.active .cursor-icon {
+  visibility: visible;
+}
+
+.panel-section {
+  display: none;
+}
+
+.panel-section.active-panel {
+  display: block;
+}
+
+.gallery-thumb {
+  width: 70px;
+  height: 70px;
+  object-fit: cover;
+  border: 2px solid #ffffff;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.gallery-thumb:hover {
+  border-color: #ffe600;
+}
+
+.main-preview {
+  max-height: 220px;
+  border: 2px solid #ffffff;
+  border-radius: 6px;
+}
+
+.ff7-link {
+  color: #66d9ff;
+  text-decoration: none;
+}
+
+.ff7-link:hover {
+  color: #ffe600;
+  text-decoration: underline;
+}
