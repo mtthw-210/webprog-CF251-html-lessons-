@@ -359,18 +359,32 @@ function initFF7Profile() {
     });
   }
 
-  // 5. Photo Gallery Lightbox Modal
+// 5. Photo Gallery Lightbox Modal
+  const PLACEHOLDER_IMG = "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7";
   const lightbox = document.getElementById("ff7-lightbox");
   const lightboxImg = document.getElementById("ff7-lightbox-img");
   const lightboxCaption = document.getElementById("ff7-lightbox-caption");
   const lightboxClose = document.getElementById("ff7-lightbox-close");
+
+  function closeLightbox() {
+    if (!lightbox) return;
+    lightbox.classList.remove("open");
+    if (lightboxImg) {
+      lightboxImg.src = PLACEHOLDER_IMG;
+      lightboxImg.alt = "Expanded gallery photo";
+    }
+  }
 
   document.querySelectorAll(".ff7-gallery-card").forEach(function (card) {
     card.addEventListener("click", function () {
       if (!lightbox || !lightboxImg) return;
       const src = card.getAttribute("data-full-src");
       const caption = card.getAttribute("data-caption") || "";
+      if (!src) return;
+
       lightboxImg.src = src;
+      lightboxImg.alt = caption || "Expanded gallery photo";
+
       if (lightboxCaption) {
         lightboxCaption.setAttribute("data-ff7-text", caption);
         lightboxCaption.setAttribute("data-ff7-sheet", "font-spritesheet--yellow.png");
@@ -381,29 +395,20 @@ function initFF7Profile() {
     });
   });
 
-  if (lightboxClose && lightbox) {
-    lightboxClose.addEventListener("click", function () {
-      lightbox.classList.remove("open");
-    });
+  if (lightboxClose) {
+    lightboxClose.addEventListener("click", closeLightbox);
   }
 
   if (lightbox) {
     lightbox.addEventListener("click", function (e) {
       if (e.target === lightbox) {
-        lightbox.classList.remove("open");
+        closeLightbox();
       }
     });
   }
 
   document.addEventListener("keydown", function (e) {
     if (e.key === "Escape" && lightbox && lightbox.classList.contains("open")) {
-      lightbox.classList.remove("open");
+      closeLightbox();
     }
   });
-}
-
-if (document.readyState === "loading") {
-  document.addEventListener("DOMContentLoaded", initFF7Profile);
-} else {
-  initFF7Profile();
-}
