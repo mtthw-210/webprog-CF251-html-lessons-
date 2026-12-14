@@ -26,7 +26,6 @@ function initFF7Profile() {
     setSinglePointer(btn);
     targetPanel.classList.add("active-panel");
 
-    // Re-render sprite text inside newly revealed panel so container widths are accurate
     targetPanel.querySelectorAll("[data-ff7-text]").forEach(function (el) {
       queueSpriteRender(el);
     });
@@ -305,7 +304,6 @@ function initFF7Profile() {
     queueSpriteRender(el);
   });
 
-  // Re-wrap sprite paragraphs on window resize
   let resizeTimer = null;
   window.addEventListener("resize", function () {
     clearTimeout(resizeTimer);
@@ -332,7 +330,7 @@ function initFF7Profile() {
     }
   }, 1000);
 
-  // 4. Copy Student Email to Clipboard (with sprite status feedback)
+  // 4. Copy Student Email to Clipboard
   const copyBtn = document.getElementById("copy-email-btn");
   const copyStatus = document.getElementById("copy-status");
 
@@ -350,6 +348,48 @@ function initFF7Profile() {
       });
     });
   }
+
+  // 5. Photo Gallery Lightbox Modal
+  const lightbox = document.getElementById("ff7-lightbox");
+  const lightboxImg = document.getElementById("ff7-lightbox-img");
+  const lightboxCaption = document.getElementById("ff7-lightbox-caption");
+  const lightboxClose = document.getElementById("ff7-lightbox-close");
+
+  document.querySelectorAll(".ff7-gallery-card").forEach(function (card) {
+    card.addEventListener("click", function () {
+      if (!lightbox || !lightboxImg) return;
+      const src = card.getAttribute("data-full-src");
+      const caption = card.getAttribute("data-caption") || "";
+      lightboxImg.src = src;
+      if (lightboxCaption) {
+        lightboxCaption.setAttribute("data-ff7-text", caption);
+        lightboxCaption.setAttribute("data-ff7-sheet", "font-spritesheet--yellow.png");
+        lightboxCaption.setAttribute("data-ff7-scale", "2");
+        queueSpriteRender(lightboxCaption);
+      }
+      lightbox.classList.add("open");
+    });
+  });
+
+  if (lightboxClose && lightbox) {
+    lightboxClose.addEventListener("click", function () {
+      lightbox.classList.remove("open");
+    });
+  }
+
+  if (lightbox) {
+    lightbox.addEventListener("click", function (e) {
+      if (e.target === lightbox) {
+        lightbox.classList.remove("open");
+      }
+    });
+  }
+
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && lightbox && lightbox.classList.contains("open")) {
+      lightbox.classList.remove("open");
+    }
+  });
 }
 
 if (document.readyState === "loading") {

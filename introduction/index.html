@@ -130,6 +130,39 @@
               </p>
             </div>
 
+            <!-- Photo Gallery -->
+            <div id="panel-gallery" class="panel-section">
+              <p class="ff7-yellow fw-bold mb-2">
+                <span data-ff7-text="Memory Archive" data-ff7-sheet="font-spritesheet--yellow.png" data-ff7-scale="2">Memory Archive</span>
+              </p>
+              <div class="row g-2">
+                <div class="col-12 col-sm-4">
+                  <div class="ff7-gallery-card" data-full-src="images/861905372_29346706511603668_5111084195351875959_n.jpg" data-caption="Convention Hangout">
+                    <img src="images/861905372_29346706511603668_5111084195351875959_n.jpg" alt="Convention group photo with friends and cosplayers" class="ff7-gallery-img">
+                    <div class="ff7-gallery-caption">
+                      <span data-ff7-text="Convention" data-ff7-sheet="font-spritesheet.png" data-ff7-scale="2">Convention</span>
+                    </div>
+                  </div>
+                </div>
+                <div class="col-12 col-sm-4">
+                  <div class="ff7-gallery-card" data-full-src="images/907277983_29679614621646187_8255548335312774759_n.jpg" data-caption="Winter Sunset">
+                    <img src="images/907277983_29679614621646187_8255548335312774759_n.jpg" alt="Orange sunset over snow-covered houses and pine trees" class="ff7-gallery-img">
+                    <div class="ff7-gallery-caption">
+                      <span data-ff7-text="Winter Dusk" data-ff7-sheet="font-spritesheet.png" data-ff7-scale="2">Winter Dusk</span>
+                    </div>
+                  </div>
+                </div>
+                <div class="col-12 col-sm-4">
+                  <div class="ff7-gallery-card" data-full-src="images/511181294_24276981531909550_7718916083825906613_n.jpg" data-caption="Celebration Night">
+                    <img src="images/511181294_24276981531909550_7718916083825906613_n.jpg" alt="Group photo with friends at an evening celebration" class="ff7-gallery-img">
+                    <div class="ff7-gallery-caption">
+                      <span data-ff7-text="Celebration" data-ff7-sheet="font-spritesheet.png" data-ff7-scale="2">Celebration</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
           </div>
         </div>
 
@@ -146,7 +179,8 @@
           <button type="button" class="ff7-cmd-btn" data-target="panel-education"><span class="ff7-glove-cursor hand-pointer"></span><span data-ff7-text="Education" data-ff7-sheet="font-spritesheet.png" data-ff7-scale="2">Education</span></button>
           <button type="button" class="ff7-cmd-btn" data-target="panel-experience"><span class="ff7-glove-cursor hand-pointer"></span><span data-ff7-text="IT Exp" data-ff7-sheet="font-spritesheet.png" data-ff7-scale="2">IT Exp</span></button>
           <button type="button" class="ff7-cmd-btn" data-target="panel-hobbies"><span class="ff7-glove-cursor hand-pointer"></span><span data-ff7-text="Hobbies" data-ff7-sheet="font-spritesheet.png" data-ff7-scale="2">Hobbies</span></button>
-          <button type="button" class="ff7-cmd-btn mb-3" data-target="panel-goals"><span class="ff7-glove-cursor hand-pointer"></span><span data-ff7-text="Goals" data-ff7-sheet="font-spritesheet.png" data-ff7-scale="2">Goals</span></button>
+          <button type="button" class="ff7-cmd-btn" data-target="panel-goals"><span class="ff7-glove-cursor hand-pointer"></span><span data-ff7-text="Goals" data-ff7-sheet="font-spritesheet.png" data-ff7-scale="2">Goals</span></button>
+          <button type="button" class="ff7-cmd-btn mb-3" data-target="panel-gallery"><span class="ff7-glove-cursor hand-pointer"></span><span data-ff7-text="Gallery" data-ff7-sheet="font-spritesheet.png" data-ff7-scale="2">Gallery</span></button>
 
           <a href="https://github.com/mtthw-210" target="_blank" rel="noopener" class="ff7-cmd-btn ff7-link"><span class="ff7-glove-cursor hand-pointer"></span><span data-ff7-text="GitHub" data-ff7-sheet="font-spritesheet.png" data-ff7-scale="2">GitHub</span></a>
           <a href="resources.html" class="ff7-cmd-btn ff7-link mt-2"><span class="ff7-glove-cursor hand-pointer"></span><span data-ff7-text="Resources" data-ff7-sheet="font-spritesheet.png" data-ff7-scale="2">Resources</span></a>
@@ -159,11 +193,24 @@
           </div>
           <div class="d-flex justify-content-between align-items-center mt-1">
             <span data-ff7-text="Gil" data-ff7-sheet="font-spritesheet.png" data-ff7-scale="2">Gil</span>
-            <span data-ff7-text="021003" data-ff7-sheet="font-spritesheet.png" data-ff7-scale="2">021003</span>
+            <span data-ff7-text="86675" data-ff7-sheet="font-spritesheet.png" data-ff7-scale="2">86675</span>
           </div>
         </div>
       </div>
 
+    </div>
+  </div>
+
+  <!-- Full-Screen FF7 Lightbox Modal -->
+  <div id="ff7-lightbox" class="ff7-lightbox" aria-hidden="true">
+    <div class="ff7-box ff7-lightbox-dialog text-center">
+      <img id="ff7-lightbox-img" src="" alt="Expanded gallery photo" class="ff7-lightbox-img mb-2">
+      <div class="d-flex justify-content-between align-items-center pt-1">
+        <span id="ff7-lightbox-caption" class="ff7-yellow"></span>
+        <button id="ff7-lightbox-close" type="button" class="btn btn-sm btn-outline-light py-1 px-2">
+          <span data-ff7-text="Close" data-ff7-sheet="font-spritesheet.png" data-ff7-scale="2">Close</span>
+        </button>
+      </div>
     </div>
   </div>
 
