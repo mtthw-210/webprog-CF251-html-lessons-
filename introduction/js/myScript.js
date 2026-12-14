@@ -1,260 +1,195 @@
-document.addEventListener("DOMContentLoaded", function () {
-  // 0. Retro FF7 Menu Audio Synthesizer
-  let audioCtx = null;
-  function playFF7Sound(type) {
-    try {
-      if (!audioCtx) {
-        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-      }
-      if (audioCtx.state === "suspended") {
-        audioCtx.resume();
-      }
-      const osc = audioCtx.createOscillator();
-      const gain = audioCtx.createGain();
-      osc.type = "triangle";
+/* Sprite-font text renderer.
+   Replaces every text node on the page with glyphs cut from the sprite sheets,
+   and keeps doing so for text that other scripts change later (clock, "Copied!", ...). */
+(function () {
+  'use strict';
 
-      const now = audioCtx.currentTime;
-      if (type === "cursor") {
-        osc.frequency.setValueAtTime(520, now);
-        osc.frequency.exponentialRampToValueAtTime(660, now + 0.045);
-        gain.gain.setValueAtTime(0.06, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
-        osc.connect(gain);
-        gain.connect(audioCtx.destination);
-        osc.start(now);
-        osc.stop(now + 0.055);
-      } else if (type === "confirm") {
-        osc.frequency.setValueAtTime(660, now);
-        osc.frequency.setValueAtTime(990, now + 0.055);
-        gain.gain.setValueAtTime(0.08, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
-        osc.connect(gain);
-        gain.connect(audioCtx.destination);
-        osc.start(now);
-        osc.stop(now + 0.15);
-      }
-    } catch (e) {
-      // Ignore if audio context is blocked before user interaction
-    }
-  }
+  /* ---- glyph atlas (measured from the sheet: x, width) ---------------------- */
+  // Each row: [baselineRow, firstChars-in-order, [[x0,x1], ...]]
+  // baselineRow = sheet y of the shadow row under the letters' bodies.
+  var ROWS = [
+    { base: 8,  chars: 'ABCDEFGHIJKLMNOPQRSTUVWXYZ',
+      x: [[0,8],[12,18],[22,29],[33,40],[44,50],[54,60],[64,71],[75,82],[86,88],[92,97],[101,107],[111,117],[121,131],[135,142],[146,154],[158,164],[168,176],[180,186],[190,196],[200,206],[210,217],[221,229],[233,243],[247,254],[258,266],[270,276]] },
+    { base: 21, chars: 'abcdefghijklmnopqrstuvwxyz\u00e9',
+      x: [[0,6],[10,16],[20,25],[29,35],[39,45],[49,54],[57,63],[67,73],[77,79],[83,86],[90,95],[99,101],[105,115],[119,125],[129,135],[139,145],[149,155],[159,163],[167,172],[176,181],[185,191],[195,201],[205,215],[219,225],[229,235],[239,244],[248,254]] },
+    { base: 36, chars: '0123456789',
+      x: [[0,7],[11,15],[19,26],[30,37],[41,48],[52,59],[63,70],[74,81],[85,92],[96,103]] },
+    { base: 36, chars: 'BOLD0123456789',   // bold numerals (stored under "b0".."b9")
+      names: ['b0','b1','b2','b3','b4','b5','b6','b7','b8','b9'],
+      x: [[107,114],[118,123],[127,134],[138,145],[149,156],[160,167],[171,178],[182,189],[193,200],[204,211]] },
+    { base: 48, names: ['LV','HP','MP','b/','b:'],
+      x: [[0,15],[19,35],[39,55],[59,63],[67,70]] },
+    { base: 62, chars: '!@\u00a3$%^&*()_+-=[]{};\'\\:"|,./',
+      x: [[0,2],[6,15],[19,26],[30,36],[40,49],[53,59],[63,71],[75,81],[85,89],[93,97],[101,108],[112,118],[122,126],[130,137],[141,144],[148,151],[155,159],[163,167],[171,174],[178,181],[185,190],[194,196],[200,205],[209,211],[215,218],[222,224],[228,233]] },
+    { base: 76, chars: '<>?~`#',
+      x: [[0,5],[9,15],[18,23],[27,34],[38,41],[45,54]] }
+  ];
 
-  // 1. Command Menu Panel Switcher
-  const allCmdItems = document.querySelectorAll(".ff7-cmd-btn");
-  const menuButtons = document.querySelectorAll(".ff7-cmd-btn[data-target]");
-  const panels = document.querySelectorAll(".panel-section");
-
-  allCmdItems.forEach(function (item) {
-    item.addEventListener("mouseenter", function () {
-      playFF7Sound("cursor");
+  var ATLAS = {};
+  ROWS.forEach(function (r) {
+    r.x.forEach(function (span, i) {
+      var key = r.names ? r.names[i] : r.chars.charAt(i);
+      ATLAS[key] = { x: span[0], w: span[1] - span[0], y: r.base - 9 };   // y = top of 12-row box
     });
   });
 
-  menuButtons.forEach(function (btn) {
-    btn.addEventListener("click", function () {
-      playFF7Sound("confirm");
-      menuButtons.forEach(function (b) {
-        b.classList.remove("active");
-      });
-      panels.forEach(function (p) {
-        p.classList.remove("active-panel");
-      });
+  /* characters that have no glyph of their own are mapped to a close one */
+  var ALIAS = { '\u2014': '-', '\u2013': '-', '\u2212': '-', '\u2018': "'", '\u2019': "'",
+                '\u201c': '"', '\u201d': '"', '\u00a0': ' ', '\u2026': '...' };
 
-      btn.classList.add("active");
-      const targetPanel = document.getElementById(btn.getAttribute("data-target"));
-      if (targetPanel) {
-        targetPanel.classList.add("active-panel");
+  /* ---- colour selection ---------------------------------------------------- */
+  // First match walking up from the text wins. Add your own rules here.
+  var COLOR_RULES = [
+    ['ff7-yellow', 'yellow'],
+    ['text-warning', 'yellow'],
+    ['text-danger', 'red'],
+    ['ff7-red', 'red'],
+    ['ff7-cyan', 'blue'],
+    ['text-info', 'blue'],
+    ['text-secondary', 'grey'],
+    ['text-muted', 'grey'],
+    ['ff7-grey', 'grey']
+  ];
+  var SKIP_TAGS = { SCRIPT: 1, STYLE: 1, NOSCRIPT: 1, TITLE: 1, TEXTAREA: 1, OPTION: 1, HEAD: 1 };
+
+  function pickColor(node) {
+    for (var el = node.parentElement; el && el !== document.documentElement; el = el.parentElement) {
+      var forced = el.getAttribute && el.getAttribute('data-sf-color');
+      if (forced) return forced;
+      for (var i = 0; i < COLOR_RULES.length; i++) {
+        if (el.classList.contains(COLOR_RULES[i][0])) return COLOR_RULES[i][1];
+      }
+    }
+    return 'white';
+  }
+  function wantsBold(node) {
+    for (var el = node.parentElement; el; el = el.parentElement) {
+      if (el.hasAttribute && el.hasAttribute('data-sf-digits')) return el.getAttribute('data-sf-digits') === 'bold';
+    }
+    return false;
+  }
+
+  /* ---- building glyph elements --------------------------------------------- */
+  function glyph(key) {
+    var g = ATLAS[key];
+    var i = document.createElement('i');
+    i.className = 'sf-g';
+    i.setAttribute('aria-hidden', 'true');
+    i.style.setProperty('--gx', g.x);
+    i.style.setProperty('--gw', g.w);
+    i.style.setProperty('--gy', g.y);
+    return i;
+  }
+
+  function keyFor(ch, bold) {
+    if (ALIAS[ch] !== undefined && ALIAS[ch].length === 1) ch = ALIAS[ch];
+    if (bold) {
+      if (ch >= '0' && ch <= '9') return 'b' + ch;
+      if (ch === '/') return 'b/';
+      if (ch === ':') return 'b:';
+    }
+    return ATLAS[ch] ? ch : null;
+  }
+
+  function buildWord(word, bold, ligature) {
+    var span = document.createElement('span');
+    span.className = 'sf-word';
+    if (ligature && ATLAS[ligature]) { span.appendChild(glyph(ligature)); return span; }
+    for (var i = 0; i < word.length; i++) {
+      var ch = word.charAt(i);
+      var k = keyFor(ch, bold);
+      if (k) { span.appendChild(glyph(k)); }
+      else {                                    // unknown character: keep it as ordinary text
+        var t = document.createElement('span');
+        t.textContent = ch; t.setAttribute('aria-hidden', 'true');
+        span.appendChild(t);
+      }
+    }
+    return span;
+  }
+
+  function spacer() {            // a word-space at the edge of a text node (next to <strong>, <span>, ...)
+    var sp = document.createElement('span');
+    sp.className = 'sf-sp'; sp.setAttribute('aria-hidden', 'true');
+    return sp;
+  }
+
+  function convertText(node) {
+    var raw = node.nodeValue;
+    if (!raw || !/\S/.test(raw)) return;            // leave pure whitespace alone
+    var parent = node.parentNode;
+    if (!parent || SKIP_TAGS[parent.nodeName] || (parent.closest && parent.closest('.sf-run, [data-sf-skip]'))) return;
+
+    // expand multi-char aliases (e.g. ellipsis) before splitting
+    var text = raw.replace(/[\u2026]/g, '...');
+    var trimmed = text.trim();
+    var ligature = null;
+    if ((trimmed === 'LV' || trimmed === 'HP' || trimmed === 'MP') && parent.classList && parent.classList.contains('ff7-cyan')) {
+      ligature = trimmed;
+    }
+    var bold = wantsBold(node);
+
+    var run = document.createElement('span');
+    run.className = 'sf-run sf-c-' + (ligature ? 'white' : pickColor(node));
+    var sr = document.createElement('span');
+    sr.className = 'sf-sr';
+    sr.textContent = raw;                           // real text stays for screen readers / copy / textContent
+    run.appendChild(sr);
+
+    if (/^\s/.test(text) && node.previousSibling) run.appendChild(spacer());
+    var words = trimmed.split(/\s+/);
+    words.forEach(function (w, idx) {
+      run.appendChild(buildWord(w, bold, ligature));
+      if (idx < words.length - 1) {
+        var sp = document.createElement('span');
+        sp.className = 'sf-split'; sp.setAttribute('aria-hidden', 'true'); sp.textContent = ' ';
+        run.appendChild(sp);
       }
     });
+    if (/\s$/.test(text) && node.nextSibling) run.appendChild(spacer());
+
+    parent.replaceChild(run, node);
+  }
+
+  function convertTree(root) {
+    if (root.nodeType === 3) { convertText(root); return; }
+    if (root.nodeType !== 1 || SKIP_TAGS[root.nodeName]) return;
+    if (root.classList && root.classList.contains('sf-run')) return;
+    if (root.closest && root.closest('.sf-run, [data-sf-skip]')) return;
+    var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+      acceptNode: function (n) {
+        var p = n.parentNode;
+        if (!p || SKIP_TAGS[p.nodeName]) return NodeFilter.FILTER_REJECT;
+        if (p.closest && p.closest('.sf-run, [data-sf-skip]')) return NodeFilter.FILTER_REJECT;
+        return /\S/.test(n.nodeValue) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT;
+      }
+    });
+    var list = [], n;
+    while ((n = walker.nextNode())) list.push(n);
+    list.forEach(convertText);
+  }
+
+  /* ---- keep up with text other scripts change ------------------------------ */
+  var observer = new MutationObserver(function (muts) {
+    observer.disconnect();
+    muts.forEach(function (m) {
+      if (m.type === 'childList') m.addedNodes.forEach(convertTree);
+      else if (m.type === 'characterData') convertText(m.target);
+    });
+    observer.observe(document.body, { childList: true, subtree: true, characterData: true });
   });
 
-  // 2. Live Playtime Counter (0:00:00 format)
-  let secondsElapsed = 0;
-  const timerDisplay = document.getElementById("playtime-clock");
-
-  setInterval(function () {
-    secondsElapsed++;
-    const hrs = Math.floor(secondsElapsed / 3600);
-    const mins = String(Math.floor((secondsElapsed % 3600) / 60)).padStart(2, "0");
-    const secs = String(secondsElapsed % 60).padStart(2, "0");
-    if (timerDisplay) {
-      timerDisplay.textContent = hrs + ":" + mins + ":" + secs;
-    }
-  }, 1000);
-
-  // 3. Copy Student Email to Clipboard
-  const copyBtn = document.getElementById("copy-email-btn");
-  const copyStatus = document.getElementById("copy-status");
-
-  if (copyBtn) {
-    copyBtn.addEventListener("click", function () {
-      playFF7Sound("confirm");
-      navigator.clipboard.writeText("jmsangalang@student.apc.edu.ph").then(function () {
-        if (copyStatus) {
-          copyStatus.textContent = "Copied!";
-          setTimeout(function () {
-            copyStatus.textContent = "";
-          }, 2000);
-        }
-      });
-    });
+  function start() {
+    convertTree(document.body);
+    observer.observe(document.body, { childList: true, subtree: true, characterData: true });
+    document.documentElement.classList.add('sf-ready');
   }
 
-  // 4. Interactive Cloud Strife 4x6 Sword-Swing Sprite Avatar
-  const avatarCanvas = document.getElementById("cloud-avatar");
-  if (avatarCanvas) {
-    const ctx = avatarCanvas.getContext("2d");
-    ctx.imageSmoothingEnabled = false;
-
-    const spriteImg = new Image();
-    spriteImg.src = "images/cloud-sprite.png";
-
-    const COLS = 6;
-    const ROWS = 4;
-    let cleanSheet = null;
-    let currentRow = 0;
-    let currentCol = 0;
-    let lastMoveTime = 0;
-    let isSlashing = false;
-
-    spriteImg.onload = function () {
-      try {
-        const offscreen = document.createElement("canvas");
-        offscreen.width = spriteImg.width;
-        offscreen.height = spriteImg.height;
-        const offCtx = offscreen.getContext("2d");
-        offCtx.drawImage(spriteImg, 0, 0);
-
-        const imgData = offCtx.getImageData(0, 0, offscreen.width, offscreen.height);
-        const data = imgData.data;
-        const bgR = data[0];
-        const bgG = data[1];
-        const bgB = data[2];
-
-        for (let i = 0; i < data.length; i += 4) {
-          if (
-            Math.abs(data[i] - bgR) < 18 &&
-            Math.abs(data[i + 1] - bgG) < 18 &&
-            Math.abs(data[i + 2] - bgB) < 18
-          ) {
-            data[i + 3] = 0;
-          }
-        }
-        offCtx.putImageData(imgData, 0, 0);
-        cleanSheet = offscreen;
-      } catch (err) {
-        cleanSheet = spriteImg;
-      }
-      drawCloud();
-    };
-
-    function drawCloud() {
-      if (!cleanSheet) return;
-      ctx.clearRect(0, 0, avatarCanvas.width, avatarCanvas.height);
-
-      const cellW = cleanSheet.width / COLS;
-      const cellH = cleanSheet.height / ROWS;
-      const sx = currentCol * cellW;
-      const sy = currentRow * cellH;
-
-      ctx.drawImage(cleanSheet, sx, sy, cellW, cellH, 4, 4, 80, 80);
-    }
-
-    document.addEventListener("mousemove", function (e) {
-      const rect = avatarCanvas.getBoundingClientRect();
-      const centerX = rect.left + rect.width / 2;
-      const centerY = rect.top + rect.height / 2;
-      const dx = e.clientX - centerX;
-      const dy = e.clientY - centerY;
-
-      if (dx >= 0 && dy >= 0) currentRow = 0;
-      else if (dx < 0 && dy >= 0) currentRow = 1;
-      else if (dx < 0 && dy < 0) currentRow = 2;
-      else currentRow = 3;
-
-      if (!isSlashing) {
-        const now = Date.now();
-        if (now - lastMoveTime > 75) {
-          currentCol = (currentCol + 1) % COLS;
-          lastMoveTime = now;
-        }
-      }
-      drawCloud();
-    });
-
-    avatarCanvas.addEventListener("click", function () {
-      if (isSlashing) return;
-      playFF7Sound("confirm");
-      isSlashing = true;
-      let frame = 0;
-      const slashTimer = setInterval(function () {
-        currentCol = frame;
-        drawCloud();
-        frame++;
-        if (frame >= COLS) {
-          clearInterval(slashTimer);
-          currentCol = 0;
-          isSlashing = false;
-          drawCloud();
-        }
-      }, 65);
-    });
-  }
-
-  // 5. Local FF7 Bitmap Font Spritesheet Renderer
-  const sheetCache = {};
-
-  function renderBitmapText(el, sheetImg) {
-    try {
-      const text = el.getAttribute("data-ff7-text");
-      if (!text) return;
-
-      const charMap = " !\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~";
-      const cols = 16;
-      const glyphW = Math.floor(sheetImg.width / cols);
-      const glyphH = Math.floor(sheetImg.height / 6);
-      if (glyphW <= 0 || glyphH <= 0) return;
-
-      const c = document.createElement("canvas");
-      c.width = text.length * glyphW;
-      c.height = glyphH;
-      c.className = "ff7-sprite-text";
-      const cCtx = c.getContext("2d");
-      cCtx.imageSmoothingEnabled = false;
-
-      for (let i = 0; i < text.length; i++) {
-        const idx = charMap.indexOf(text[i]);
-        if (idx >= 0) {
-          const sx = (idx % cols) * glyphW;
-          const sy = Math.floor(idx / cols) * glyphH;
-          cCtx.drawImage(sheetImg, sx, sy, glyphW, glyphH, i * glyphW, 0, glyphW, glyphH);
-        }
-      }
-
-      el.textContent = "";
-      el.appendChild(c);
-    } catch (err) {
-      // Keep crisp fallback HTML text
-    }
-  }
-
-  document.querySelectorAll("[data-ff7-text]").forEach(function (el) {
-    const sheetSrc = "images/" + (el.getAttribute("data-ff7-sheet") || "font-spritesheet.png");
-    if (!sheetCache[sheetSrc]) {
-      const img = new Image();
-      img.src = sheetSrc;
-      sheetCache[sheetSrc] = { img: img, loaded: false, queue: [] };
-      img.onload = function () {
-        sheetCache[sheetSrc].loaded = true;
-        sheetCache[sheetSrc].queue.forEach(function (targetEl) {
-          renderBitmapText(targetEl, img);
-        });
-      };
-    }
-
-    if (sheetCache[sheetSrc].loaded) {
-      renderBitmapText(el, sheetCache[sheetSrc].img);
-    } else {
-      sheetCache[sheetSrc].queue.push(el);
-    }
+  // Preload sheets so text never flashes blank
+  ['', '--yellow', '--red', '--grey', '--blue'].forEach(function (c) {
+    var im = new Image(); im.src = 'assets/font/font-spritesheet' + c + '.png';
   });
-});
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
+  else start();
+})();

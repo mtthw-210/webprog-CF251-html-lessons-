@@ -21,29 +21,31 @@
             <div class="col-auto">
               <div class="portrait-wrapper">
                 <span class="ff7-glove-cursor portrait-cursor" aria-hidden="true"></span>
-                <canvas id="cloud-avatar" width="88" height="88" class="portrait-img" aria-label="Cloud Strife Sprite Avatar"></canvas>
+                <div class="portrait-img d-flex align-items-center justify-content-center text-white fw-bold fs-4">
+                  JMS
+                </div>
               </div>
             </div>
 
             <div class="col-12 col-sm-5 mt-2 mt-sm-0">
               <div class="fw-bold fs-5 text-white">Julius Matthew M. Sangalang</div>
-              <div class="text-white"><span class="ff7-cyan" data-ff7-text="LV" data-ff7-sheet="font-spritesheet--blue.png">LV</span> 23</div>
+              <div class="text-white"><span class="ff7-cyan" data-ff7-text="LV" data-ff7-sheet="font-spritesheet.png" data-ff7-scale="2">LV</span> 23</div>
               <div class="d-flex justify-content-between small text-white">
-                <span class="ff7-cyan" data-ff7-text="HP" data-ff7-sheet="font-spritesheet--blue.png">HP</span>
+                <span class="ff7-cyan" data-ff7-text="HP" data-ff7-sheet="font-spritesheet.png" data-ff7-scale="2">HP</span>
                 <span>1342/1342</span>
               </div>
               <div class="ff7-bar-track"><div class="ff7-hp-fill"></div></div>
               <div class="d-flex justify-content-between small mt-1 text-white">
-                <span class="ff7-cyan" data-ff7-text="MP" data-ff7-sheet="font-spritesheet--blue.png">MP</span>
+                <span class="ff7-cyan" data-ff7-text="MP" data-ff7-sheet="font-spritesheet.png" data-ff7-scale="2">MP</span>
                 <span>578/ 578</span>
               </div>
               <div class="ff7-bar-track"><div class="ff7-mp-fill"></div></div>
             </div>
 
             <div class="col-12 col-sm-4 mt-2 mt-sm-0 small text-white">
-              <div>next level</div>
+              <div><span data-ff7-text="next level" data-ff7-sheet="font-spritesheet.png" data-ff7-scale="1">next level</span></div>
               <div class="ff7-bar-track mb-2"><div class="ff7-next-fill"></div></div>
-              <div>Limit level 1 <span class="ff7-stars ms-1" aria-hidden="true"></span></div>
+              <div><span data-ff7-text="Limit level 1" data-ff7-sheet="font-spritesheet.png" data-ff7-scale="1">Limit level 1</span></div>
               <div class="ff7-bar-track"><div class="ff7-limit-fill"></div></div>
             </div>
           </div>
@@ -65,7 +67,7 @@
 
             <!-- Education -->
             <div id="panel-education" class="panel-section">
-              <p class="mb-2"><span class="ff7-cyan" data-ff7-text="Education History" data-ff7-sheet="font-spritesheet--yellow.png">Education History</span></p>
+              <p class="ff7-yellow fw-bold mb-2"><span data-ff7-text="Education History" data-ff7-sheet="font-spritesheet--yellow.png" data-ff7-scale="2">Education History</span></p>
               <ul class="mb-0 small">
                 <li class="mb-1"><strong>College:</strong> Asia Pacific College &mdash; BS in Computer Science (Specialization in Cyber Security &amp; Forensics)</li>
                 <li class="mb-1"><strong>Senior High School (Grade 11 &ndash; 12):</strong> Paco Catholic School</li>
@@ -77,7 +79,7 @@
 
             <!-- IT Experience -->
             <div id="panel-experience" class="panel-section">
-              <p class="mb-2"><span class="ff7-cyan" data-ff7-text="Equipped Materia" data-ff7-sheet="font-spritesheet--yellow.png">Equipped Materia</span></p>
+              <p class="ff7-yellow fw-bold mb-2"><span data-ff7-text="Equipped Materia" data-ff7-sheet="font-spritesheet--yellow.png" data-ff7-scale="2">Equipped Materia</span></p>
               <ul class="list-unstyled mb-0 small">
                 <li class="mb-1"><span class="materia-badge"><span class="materia-orb orb-blue"></span></span><strong>Database Engineering (MySQL Workbench):</strong> Designed 3rd Normal Form (3NF) ERDs and relational schemas for an interest-driven social platform and normalized the Netflix dataset.</li>
                 <li class="mb-1"><span class="materia-badge"><span class="materia-orb orb-green"></span></span><strong>Programming &amp; Web Dev (VS Code / Python):</strong> Built recursive menu-driven Python apps, step-by-step Merge Sort algorithms, and responsive web pages with HTML5, CSS Flexbox/Grid, Bootstrap 5, and JS DOM.</li>
@@ -89,7 +91,7 @@
 
             <!-- Hobbies -->
             <div id="panel-hobbies" class="panel-section">
-              <p class="mb-2"><span class="ff7-cyan" data-ff7-text="Side Quests" data-ff7-sheet="font-spritesheet--yellow.png">Side Quests</span></p>
+              <p class="ff7-yellow fw-bold mb-2"><span data-ff7-text="Side Quests" data-ff7-sheet="font-spritesheet--yellow.png" data-ff7-scale="2">Side Quests</span></p>
               <ul class="mb-0 small">
                 <li class="mb-1"><strong>PC Hardware Building:</strong> Assembling and tuning custom desktop rigs (Radeon RX 7800 XT, M-ATX builds, custom mechanical keyboards, and peripherals).</li>
                 <li class="mb-1"><strong>Gunpla Model Kits:</strong> Building Bandai Master Grade (MG) Gundam plastic model kits.</li>
@@ -100,7 +102,7 @@
 
             <!-- Goals -->
             <div id="panel-goals" class="panel-section">
-              <p class="mb-2"><span class="ff7-cyan" data-ff7-text="Main Quest" data-ff7-sheet="font-spritesheet--yellow.png">Main Quest</span></p>
+              <p class="ff7-yellow fw-bold mb-2"><span data-ff7-text="Main Quest" data-ff7-sheet="font-spritesheet--yellow.png" data-ff7-scale="2">Main Quest</span></p>
               <p class="mb-2">Complete my BS Computer Science degree specializing in Cyber Security and Forensics at Asia Pacific College with strong hands-on foundations in secure software engineering, network defense, and digital forensics.</p>
               <p class="mb-0">Continue building practical full-stack web projects, custom hardware setups, and clean, user-controlled digital tools.</p>
             </div>
@@ -110,7 +112,7 @@
 
         <!-- Bottom Overlapping Location Box -->
         <div class="ff7-box py-2 px-3 location-box text-white">
-          <span data-ff7-text="APC - Makati / Manila">APC &mdash; Makati / Manila</span>
+          <span data-ff7-text="APC - Makati / Manila" data-ff7-sheet="font-spritesheet.png" data-ff7-scale="2">APC &mdash; Makati / Manila</span>
         </div>
       </div>
 
@@ -128,12 +130,12 @@
         </div>
 
         <div class="ff7-box py-2 px-3 time-gil-box text-white">
-          <div class="d-flex justify-content-between">
-            <span data-ff7-text="Time">Time</span>
+          <div class="d-flex justify-content-between align-items-center">
+            <span data-ff7-text="Time" data-ff7-sheet="font-spritesheet.png" data-ff7-scale="2">Time</span>
             <span id="playtime-clock">0:00:00</span>
           </div>
-          <div class="d-flex justify-content-between">
-            <span data-ff7-text="Gil">Gil</span>
+          <div class="d-flex justify-content-between align-items-center mt-1">
+            <span data-ff7-text="Gil" data-ff7-sheet="font-spritesheet.png" data-ff7-scale="2">Gil</span>
             <span>86675</span>
           </div>
         </div>
