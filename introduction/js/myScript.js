@@ -1,10 +1,57 @@
 document.addEventListener("DOMContentLoaded", function () {
-  // 1. Command Menu Panel Switcher
+  // 0. Retro FF7 Menu Audio Synthesizer (Cursor Move & Confirm Chimes)
+  let audioCtx = null;
+  function playFF7Sound(type) {
+    try {
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+      if (audioCtx.state === "suspended") {
+        audioCtx.resume();
+      }
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = "triangle";
+
+      const now = audioCtx.currentTime;
+      if (type === "cursor") {
+        osc.frequency.setValueAtTime(520, now);
+        osc.frequency.exponentialRampToValueAtTime(660, now + 0.045);
+        gain.gain.setValueAtTime(0.06, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + 0.055);
+      } else if (type === "confirm") {
+        osc.frequency.setValueAtTime(660, now);
+        osc.frequency.setValueAtTime(990, now + 0.055);
+        gain.gain.setValueAtTime(0.08, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + 0.15);
+      }
+    } catch (e) {
+      // Ignore if browser blocks audio before first user gesture
+    }
+  }
+
+  // 1. Command Menu Panel Switcher + Sound Effects
+  const allCmdItems = document.querySelectorAll(".ff7-cmd-btn");
   const menuButtons = document.querySelectorAll(".ff7-cmd-btn[data-target]");
   const panels = document.querySelectorAll(".panel-section");
 
+  allCmdItems.forEach(function (item) {
+    item.addEventListener("mouseenter", function () {
+      playFF7Sound("cursor");
+    });
+  });
+
   menuButtons.forEach(function (btn) {
     btn.addEventListener("click", function () {
+      playFF7Sound("confirm");
       menuButtons.forEach(function (b) {
         b.classList.remove("active");
       });
@@ -26,6 +73,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
   thumbs.forEach(function (thumb) {
     thumb.addEventListener("click", function () {
+      playFF7Sound("confirm");
       if (mainPreview) {
         mainPreview.src = thumb.src;
         mainPreview.alt = thumb.alt;
@@ -53,6 +101,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
   if (copyBtn) {
     copyBtn.addEventListener("click", function () {
+      playFF7Sound("confirm");
       navigator.clipboard.writeText("jmsangalang@student.apc.edu.ph").then(function () {
         if (copyStatus) {
           copyStatus.textContent = "Copied!";
@@ -63,102 +112,23 @@ document.addEventListener("DOMContentLoaded", function () {
       });
     });
   }
-});
-// 5. Interactive Cloud Strife 4x6 Sword-Swing Sprite Avatar
+
+  // 5. Interactive Cloud Strife 4x6 Sword-Swing Sprite Avatar
   const avatarCanvas = document.getElementById("cloud-avatar");
   if (avatarCanvas) {
     const ctx = avatarCanvas.getContext("2d");
     ctx.imageSmoothingEnabled = false;
 
     const spriteImg = new Image();
-    // Make sure this filename matches the exact file you placed in introduction/
-    spriteImg.src = "cloud-sprite.png";
+    spriteImg.src = "images/cloud-sprite.png";
 
     const COLS = 6;
     const ROWS = 4;
     let cleanSheet = null;
-    let currentRow = 0; // 0: Down-Right, 1: Down-Left, 2: Up-Left, 3: Up-Right
-    let currentCol = 0; // 0..5 animation frames
+    let currentRow = 0;
+    let currentCol = 0;
     let lastMoveTime = 0;
     let isSlashing = false;
 
-    // Automatically remove the gray background from the sprite sheet
     spriteImg.onload = function () {
-      const offscreen = document.createElement("canvas");
-      offscreen.width = spriteImg.width;
-      offscreen.height = spriteImg.height;
-      const offCtx = offscreen.getContext("2d");
-      offCtx.drawImage(spriteImg, 0, 0);
-
-      const imgData = offCtx.getImageData(0, 0, offscreen.width, offscreen.height);
-      const data = imgData.data;
-      const bgR = data[0], bgG = data[1], bgB = data[2];
-
-      for (let i = 0; i < data.length; i += 4) {
-        if (
-          Math.abs(data[i] - bgR) < 18 &&
-          Math.abs(data[i + 1] - bgG) < 18 &&
-          Math.abs(data[i + 2] - bgB) < 18
-        ) {
-          data[i + 3] = 0;
-        }
-      }
-      offCtx.putImageData(imgData, 0, 0);
-      cleanSheet = offscreen;
-      drawCloud();
-    };
-
-    function drawCloud() {
-      if (!cleanSheet) return;
-      ctx.clearRect(0, 0, avatarCanvas.width, avatarCanvas.height);
-
-      const cellW = cleanSheet.width / COLS;
-      const cellH = cleanSheet.height / ROWS;
-      const sx = currentCol * cellW;
-      const sy = currentRow * cellH;
-
-      // Draw centered inside the 88x88 portrait box
-      ctx.drawImage(cleanSheet, sx, sy, cellW, cellH, 4, 4, 80, 80);
-    }
-
-    // Turn Cloud toward the mouse cursor & step through the 6-frame animation
-    document.addEventListener("mousemove", function (e) {
-      const rect = avatarCanvas.getBoundingClientRect();
-      const centerX = rect.left + rect.width / 2;
-      const centerY = rect.top + rect.height / 2;
-      const dx = e.clientX - centerX;
-      const dy = e.clientY - centerY;
-
-      if (dx >= 0 && dy >= 0) currentRow = 0;      // Down-Right (Row 1)
-      else if (dx < 0 && dy >= 0) currentRow = 1;  // Down-Left  (Row 2)
-      else if (dx < 0 && dy < 0) currentRow = 2;   // Up-Left    (Row 3)
-      else currentRow = 3;                         // Up-Right   (Row 4)
-
-      if (!isSlashing) {
-        const now = Date.now();
-        if (now - lastMoveTime > 75) {
-          currentCol = (currentCol + 1) % COLS;
-          lastMoveTime = now;
-        }
-      }
-      drawCloud();
-    });
-
-    // Bonus: clicking anywhere triggers a full 6-frame Buster Sword slash
-    document.addEventListener("click", function () {
-      if (isSlashing) return;
-      isSlashing = true;
-      let frame = 0;
-      const slashTimer = setInterval(function () {
-        currentCol = frame;
-        drawCloud();
-        frame++;
-        if (frame >= COLS) {
-          clearInterval(slashTimer);
-          currentCol = 0;
-          isSlashing = false;
-          drawCloud();
-        }
-      }, 65);
-    });
-  }
+      const offscreen
